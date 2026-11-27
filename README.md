@@ -198,6 +198,20 @@ lwchat spaces add cicd spaces/AAAAxxxxxxxx           # older form: alias + allow
 
 ---
 
+## Use it from a launcher or an agent
+
+- **Native screens (Kesta):** `lwchat ui manifest` answers the
+  [`kesta-ui/1`](https://github.com/sibincbaby/kesta/blob/main/docs/ui-protocol.md)
+  protocol, so the Kesta launcher shows your @mention inbox (awaiting reply
+  first), search and threads, with a Reply action. Register it with a manifest
+  `~/.config/kesta/plugins/chat.json`: `{"name": "chat", "program": "<path to lwchat>"}`.
+- **MCP server:** `lwchat mcp` offers `chat_inbox`, `chat_search`, `chat_thread`
+  and `chat_reply` (a reply previews with `dry_run`, and still only posts to
+  spaces you've allowed). `claude mcp add chat -- lwchat mcp`, or
+  `kesta mcp add chat lwchat mcp`.
+
+---
+
 ## Data layout (`~/.lwchat/`)
 
 ```

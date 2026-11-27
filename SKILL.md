@@ -12,6 +12,10 @@ description: Use the lwchat CLI to read and act on Google Chat — find/read/rep
 
 Every command takes `--json` and emits a stable shape — **always parse JSON, never pretty output.**
 
+## Native UI and MCP
+
+`lwchat ui <route>` (kesta-ui/1, for the Kesta launcher) and `lwchat mcp` (MCP server over stdio: `chat_inbox`, `chat_search`, `chat_thread`, `chat_reply`) are front-ends over the same commands. Over MCP, a reply is a write: preview it with `dry_run`, show the user the exact text and thread, and send only with their go-ahead.
+
 ## Deeper documentation (when you need it)
 
 This file is the operational contract. For background:

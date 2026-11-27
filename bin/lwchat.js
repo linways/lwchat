@@ -43,6 +43,8 @@ import {
   cmdBackupList,
   cmdBackupDelete,
 } from "../lib/commands.js";
+import { cmdMcp } from "../lib/mcp.js";
+import { cmdUi } from "../lib/kesta-ui.js";
 
 const HELP = `
 lwchat — Google Chat <-> Redmine thread bridge
@@ -112,6 +114,9 @@ COMMANDS:
     backup  list                        List all backups
     backup  delete <name>               Delete a backup
     restore [name]                      Restore from backup (latest if no name)
+
+    ui <route>                          kesta-ui/1: native screens for the Kesta launcher (request JSON on stdin, reply on stdout)
+    mcp                                 MCP server over stdio: inbox, search, thread and reply tools for AI agents
 
     uninstall                           Remove AI-tool symlinks + npm unlink (preserves ~/.lwchat/)
 
@@ -469,6 +474,20 @@ async function main() {
         await cmdRestore(name, json);
         break;
       }
+
+      case "ui": {
+        // Replies as a kesta-ui/1 envelope itself, even on failure.
+        if (!sub) {
+          console.error("Usage: lwchat ui <route>   (request JSON on stdin; try `lwchat ui manifest`)");
+          process.exit(1);
+        }
+        await cmdUi(sub);
+        break;
+      }
+
+      case "mcp":
+        await cmdMcp();
+        break;
 
       case "uninstall": {
         // Shortcut for `node install.mjs uninstall` so users don't need to

@@ -327,6 +327,10 @@ Conventions:
 | `lib/auth.js` | OAuth2 flow, token refresh, `--import-gws`, `CHAT_SCOPES` | HTTPS to Google's `oauth2.googleapis.com`, `accounts.google.com` |
 | `lib/chat-api.js` | API client (`api()` helper), every Chat / People endpoint, mention engine | HTTPS to `chat.googleapis.com`, `people.googleapis.com` |
 | `lib/commands.js` | Every command body; the helpers shared between them | All of the above |
+| `lib/capture.js` | runs a command body in-process, intercepting `console.log` / `process.exit`, and returns the `--json` it printed (calls are queued) | none |
+| `lib/chat-tools.js` | inbox / search / thread / reply with the checks on what may reach Chat (thread-name shape, reply size, space from the thread) | commands.js |
+| `lib/kesta-ui.js` | `lwchat ui <route>`: `kesta-ui/1` views for the Kesta launcher | chat-tools |
+| `lib/mcp.js` | `lwchat mcp`: MCP server over stdio (`chat_inbox`, `chat_search`, `chat_thread`, `chat_reply`) | chat-tools |
 | `lib/me.js` | me.md generation + auto-alias on first login | chat-api + config |
 | `lib/redmine.js` | Optional `lwr` enrichment + the `extractIssueId` matcher | shells to `lwr` |
 | `bin/lwchat.js` | Arg parsing, global-flag stripping, dispatch | commands.js |
