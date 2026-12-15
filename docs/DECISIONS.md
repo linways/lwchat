@@ -588,3 +588,43 @@ The team tracks releases with hashtags in issue threads and checks for stuck ite
 4. **Never delete** an ADR. If overturned, write a new one referencing the old one and mark the old one `Superseded`.
 
 ADRs are how a future Claude session knows what was deliberate vs what was an accident.
+
+---
+
+## ADR-021: `drive.readonly` scope for `lwchat doc`
+**Date:** 2026-12-15 · **Status:** Accepted
+
+### Context
+Redmine issues link requirement docs. The one that prompted this (#134588) is an uploaded `.docx` (`?rtpof=true&sd=true` in the URL), not a native Google Doc. The Docs API (`documents.readonly`, the narrower scope) rejects uploaded Office files, so it can't cover them.
+
+### Decision
+Add `https://www.googleapis.com/auth/drive.readonly`. Native Docs → `files.export` (Markdown, plain-text fallback); `.docx` → `files.get?alt=media` + a small zip/XML text extractor in `lib/docs.js` (`node:zlib`, ADR-001 holds). Output is text only; other MIME types error clearly.
+
+### Consequences
+- **+** Works with the user's own permissions: Drive 404s anything they can't open.
+- **+** One scope covers both doc kinds, and Sheets/Slides export later.
+- **−** Broader grant than the Docs API: read access to the user's whole Drive. Mitigated by read-only + Internal consent screen (no external users). Nothing in lwchat lists or searches Drive — it only fetches a file id it is given.
+- **−** Existing users re-run `lwchat auth login` once; the Drive API must be enabled on the OAuth client's Cloud project.
+- **−** `.docx` extraction drops images, hyperlinks, headers/footers and comments.
+
+---
+
+## ADR-022: `documents` scope for creating and editing Docs
+**Date:** 2026-12-15 · **Status:** Accepted
+
+### Context
+Reading docs (ADR-021) isn't enough; the user wants to create and modify them from the CLI/agent.
+
+### Decision
+Add `https://www.googleapis.com/auth/documents` and expose `lwchat doc create|append|write|replace|batch`. Considered `drive.file` + `documents` and full `drive`:
+- `documents` alone covers create, append, overwrite, replace and arbitrary `batchUpdate` on any native Doc the user can edit. `drive.file` would only add placing/moving files in Drive folders and sharing, which nothing here needs — not requested (least privilege).
+- Full `drive` would also allow editing uploaded `.docx` in place; rejected as the largest grant. A `.docx` is copied into a native Doc instead (`doc <url> | doc create --stdin`).
+Markdown is translated to Docs requests locally (no reliance on Drive's markdown import); `doc batch` is the escape hatch for everything else. `append`/`write` send `requiredRevisionId` so a concurrent edit aborts instead of being overwritten.
+
+### Consequences
+- **+** Edits run as the user: Google enforces their edit rights, and Docs version history can undo `write`.
+- **+** `--dry-run` shows the exact requests before anything is sent; SKILL.md tells agents to confirm first (same stance as Chat posting).
+- **−** The token can now modify any Doc the user can edit, not just read. Mitigated by the Internal consent screen and the confirm-first rule; revoke at myaccount.google.com/permissions.
+- **−** New docs land in the Drive root (no `--folder`); no nested lists/tables in the markdown subset.
+- **−** Existing users re-run `lwchat auth login` once more; the Docs API must be enabled on the OAuth client's Cloud project.
+

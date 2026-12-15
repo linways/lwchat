@@ -31,6 +31,7 @@ import {
   cmdPost,
   cmdDm,
   cmdDirectory,
+  cmdDoc,
   cmdWarm,
   cmdSearch,
   cmdThreads,
@@ -96,6 +97,18 @@ COMMANDS:
     dm      <user> <message> [--attach <local-path>]
                                         DM a user (email/name/users/id); auto-creates DM if needed; --attach uploads + attaches a local file
     directory <query> [--refresh]       Search the org directory (cached 24h)
+    doc     <url|file-id>               Read a Google Doc or uploaded .docx as text (your own Drive access)
+    doc create <title> [--file f | --text s | --stdin] [--plain]
+                                        Create a Google Doc (markdown: # headings, - / 1. lists, **bold**, *italic*); prints its URL
+    doc append <url|id> (--file f | --text s | --stdin) [--plain]
+                                        Add content at the end of a native Doc
+    doc write  <url|id> (--file f | --text s | --stdin) [--plain]
+                                        Replace the whole body (version history can restore it)
+    doc replace <url|id> --find A --with B [--case-sensitive]
+                                        Replace every occurrence of A
+    doc batch  <url|id> --requests <file.json | ->
+                                        Send raw Docs API batchUpdate requests (tables, links, images…)
+                                        All doc writes take --dry-run: show the requests, send nothing
     warm                                Pre-fetch all configured spaces' members + names (cache hot)
     search  <term> [--space <a> | --spaces a,b,c] [--allowed-only] [--limit N] [--case-sensitive]
                                         Search messages with Chat server-side search over every space you're in (no scan: bot posts and muted spaces aren't returned). Each hit has allowed: true|false
@@ -416,6 +429,11 @@ async function main() {
           process.exit(1);
         }
         await cmdDirectory(query, refresh, json);
+        break;
+      }
+
+      case "doc": {
+        await cmdDoc(cleanArgs.slice(1), json, caseSensitive);
         break;
       }
 

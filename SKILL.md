@@ -340,6 +340,29 @@ lwchat directory <query> --json      # { ok, query, count, from_cache, results: 
 
 Search the user's Workspace directory for matching people. Returns `name`, `email`, and `users/<id>`. Independent of which spaces you're in. Results are cached 7 days so a repeat lookup is instant.
 
+### Read a Google Doc / uploaded Word file
+
+```bash
+lwchat doc <docs-or-drive-url | file-id>          # bare text on stdout
+lwchat doc <url> --json                           # { ok, id, name, mime_type, url, chars, text }
+```
+
+Reads a doc linked from a Redmine issue or Chat message, using **the logged-in user's own Drive access** (`drive.readonly`) — a file they can't open returns "not found, or your account can't open it". Native Google Docs come back as Markdown; uploaded `.docx` (URLs with `rtpof=true`) have text extracted locally (headings, lists, tables; images, hyperlinks, headers/footers are dropped). Sheets, Slides and PDFs are not supported. First use after upgrading needs a one-time `lwchat auth login` for the new scope; the error says so.
+
+### Create / edit Google Docs
+
+```bash
+lwchat doc create "<title>" --file notes.md        # or --text "..." or --stdin; prints the new doc's URL
+lwchat doc append  <url|id> --file more.md         # add at the end; existing content untouched
+lwchat doc write   <url|id> --file new.md          # REPLACE the whole body
+lwchat doc replace <url|id> --find "old" --with "new" [--case-sensitive]
+lwchat doc batch   <url|id> --requests reqs.json   # raw Docs API batchUpdate array ("-" = stdin)
+```
+
+Every write takes `--dry-run` (shows the exact Docs requests, sends nothing) and `--json` (`{ok, id, url, …}`; replace returns `occurrences_changed`). Content is a markdown subset — `#` headings, flat `-` / `1.` lists, `**bold**`, `*italic*`; `--plain` inserts it literally. Anything richer (tables, links, images, nested lists) goes through `doc batch`.
+
+**Writes change real documents — confirm with the user before running one, `--dry-run` first for `write`/`batch`.** Only *native Google Docs* can be edited; an uploaded `.docx` can't (the error says so) — copy it: `lwchat doc <url> | lwchat doc create "<title>" --stdin`. Edits need the user's own edit access; `append`/`write` abort if someone edited the doc in between (re-run). New docs land in the user's Drive root. `write` can be undone from the doc's version history. Needs the `documents` scope: one `lwchat auth login` after upgrading.
+
 ### Cache warming
 
 `auth login` auto-pre-warms every configured space's member roster (parallel, ~1-2s) so the **first** command after login runs cache-hot. To re-warm anytime (after adding a space, after a colleague joins, after `cache clear`):
