@@ -6,6 +6,28 @@ All notable changes to lwchat. Format inspired by [Keep a Changelog](https://kee
 
 Future work tracked in [docs/ROADMAP.md](docs/ROADMAP.md).
 
+### Added
+- **`lwchat doc <url|id>`** — read a Google Doc (as Markdown) or an uploaded
+  `.docx` (text extracted locally, no dependency) with the user's own Drive
+  access. Adds the `drive.readonly` scope: run `lwchat auth login` once to
+  grant it. See ADR-021.
+- **`lwchat doc create|append|write|replace|batch`** — create and edit native
+  Google Docs from markdown (headings, lists, bold/italic), exact find/replace,
+  or raw Docs API requests; all take `--dry-run`. Adds the `documents` scope
+  (re-run `lwchat auth login`). See ADR-022.
+- **`lwchat ui <route>`** — the `kesta-ui/1` protocol, so the Kesta launcher
+  draws your @mention inbox (awaiting-reply first, with a count), Chat search
+  and whole threads natively, with a Reply action. Request JSON on stdin, reply
+  on stdout; `lwchat ui manifest` describes the tool. Message text is shown as
+  plain text, never markup.
+- **`lwchat mcp`** — an MCP server over stdio with `chat_inbox`, `chat_search`,
+  `chat_thread` and `chat_reply` (annotated read-only vs write; `dry_run`
+  previews a reply). Connect with `claude mcp add chat -- lwchat mcp` or
+  `kesta mcp add chat lwchat mcp`.
+- Both reuse the real command bodies in-process (`lib/capture.js`), so the
+  space allow-list and caches apply unchanged. A reply's space is taken from
+  the thread's own name.
+
 ---
 
 ## [0.4.0] — 2026-11-24

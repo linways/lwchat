@@ -37,6 +37,8 @@ There is no unit-test harness yet. "Tests" = `lwchat doctor` + manual runs again
 |---|---|
 | `bin/lwchat.js` | arg parsing, global-flag stripping, dispatch |
 | `lib/commands.js` | every command body + shared helpers (one file by design — easy to grep) |
+| `lib/capture.js`, `lib/chat-tools.js` | run a command body in-process and return its `--json`; the four validated Chat operations shared by `ui` and `mcp` |
+| `lib/kesta-ui.js`, `lib/mcp.js` | `lwchat ui <route>` (kesta-ui/1 native screens) and `lwchat mcp` (MCP server) |
 | `lib/chat-api.js` | API client (`api()`), Chat/People endpoints, mention engine (`resolveMentions`) |
 | `lib/auth.js` | OAuth2 loopback flow, token refresh, `--import-gws`, scopes |
 | `lib/config.js` | `~/.lwchat` paths; load/save config, tokens, index, members, backups |
